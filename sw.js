@@ -1,4 +1,5 @@
-const CACHE = 'diatonic-fretboard-v5';
+const CACHE_PREFIX = 'diatonic-fretboard-';
+const CACHE = CACHE_PREFIX + 'v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -8,7 +9,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Cache Storage は同一オリジン（hikehara.github.io）の他アプリと共有されるため、
+      // 自分の接頭辞を持つ古いキャッシュだけを削除する。
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
